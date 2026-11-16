@@ -28,10 +28,23 @@ interface CalendarInfo {
   Name: string;
 }
 
+/**
+ * One dropdown/radio option as GetCustomFields returns it. LACRM v2 answers
+ * `{ OptionId, Option }` (the label is `Option`); a bare string and the
+ * `Value`/`Name` spellings are accepted too.
+ */
+export type CustomFieldOption = string | { Option?: string; OptionId?: string; Value?: string; Name?: string };
+
 interface CustomFieldInfo {
   CustomFieldId: string;
   Name: string;
-  Options?: string[];
+  Options?: CustomFieldOption[];
+}
+
+/** The label of one option: the text a value must equal to select it. */
+export function customFieldOptionLabel(opt: CustomFieldOption): string {
+  if (typeof opt === 'string') return opt;
+  return opt?.Option ?? opt?.Value ?? opt?.Name ?? '';
 }
 
 /**
@@ -202,8 +215,9 @@ export async function resolveCustomFieldNames(
       // Validate dropdown values if Options exist
       if (match.Options && match.Options.length > 0 && value !== null && value !== undefined) {
         const strValue = String(value);
-        if (!match.Options.includes(strValue)) {
-          throw new Error(`Invalid value "${strValue}" for field "${match.Name}". Valid options: ${match.Options.join(', ')}`);
+        const labels = match.Options.map(customFieldOptionLabel);
+        if (!labels.includes(strValue)) {
+          throw new Error(`Invalid value "${strValue}" for field "${match.Name}". Valid options: ${labels.join(', ')}`);
         }
       }
       // v2 writes custom fields by NAME at the top level (ID-keyed writes no-op).

@@ -20,6 +20,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { getClient } from '../../client.js';
 import { formatErrorForLLM } from '../../utils/errors.js';
+import { customFieldOptionLabel, type CustomFieldOption } from '../../utils/resolve-names.js';
 
 /**
  * Schema field definition for AI consumption
@@ -223,7 +224,7 @@ interface CustomFieldDetail {
   PipelineId?: string;
   IsRequired?: boolean;
   IsArchived?: boolean;
-  Options?: Array<string | { Value?: string; Name?: string; OptionId?: string }>;
+  Options?: CustomFieldOption[];
   Description?: string;
 }
 
@@ -319,9 +320,7 @@ function formatCustomFieldForAI(field: CustomFieldDetail): FormattedCustomField 
   };
 
   if (field.Options && field.Options.length > 0) {
-    formatted.valid_options = field.Options.map(opt =>
-      typeof opt === 'string' ? opt : (opt.Value || opt.Name || String(opt))
-    );
+    formatted.valid_options = field.Options.map(customFieldOptionLabel);
   }
 
   if (field.RecordType) {
@@ -770,9 +769,7 @@ ALWAYS call this before creating a contact to understand what data is needed.`,
           input_format: getInputFormatDescription(field.Type),
           is_custom_field: true,
           field_id: field.CustomFieldId,
-          valid_options: field.Options?.map(opt =>
-            typeof opt === 'string' ? opt : (opt.Value || opt.Name || String(opt))
-          )
+          valid_options: field.Options?.map(customFieldOptionLabel)
         }));
 
         // Combine fixed and custom fields
@@ -843,9 +840,7 @@ Note: Companies are created using create_contact with is_company=true.`,
           input_format: getInputFormatDescription(field.Type),
           is_custom_field: true,
           field_id: field.CustomFieldId,
-          valid_options: field.Options?.map(opt =>
-            typeof opt === 'string' ? opt : (opt.Value || opt.Name || String(opt))
-          )
+          valid_options: field.Options?.map(customFieldOptionLabel)
         }));
 
         // Combine fixed and custom fields
@@ -923,9 +918,7 @@ WORKFLOW:
           input_format: getInputFormatDescription(field.Type),
           is_custom_field: true,
           field_id: field.CustomFieldId,
-          valid_options: field.Options?.map(opt =>
-            typeof opt === 'string' ? opt : (opt.Value || opt.Name || String(opt))
-          )
+          valid_options: field.Options?.map(customFieldOptionLabel)
         }));
 
         // Combine fixed and custom fields
