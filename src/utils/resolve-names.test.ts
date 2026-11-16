@@ -47,6 +47,17 @@ describe('resolveCustomFieldNames — writes by NAME, parses wrapped responses',
     await expect(resolveCustomFieldNames(c, { Priority: '9001' }, 'Contact')).rejects.toThrow(/Invalid value/);
   });
 
+  it("asks for the pipeline's own fields: RecordType 'Pipeline' WITH the PipelineId", async () => {
+    // LACRM v2 ignores a PipelineId sent alone and returns every field in the account,
+    // so a same-named field of another pipeline (or a Text field) was validated instead.
+    const seen: unknown[] = [];
+    const c = { call: async (_fn: string, params: unknown) => { seen.push(params); return { Results: [
+      { CustomFieldId: '444', Name: 'Stage', Type: 'Dropdown', PipelineId: 'P2', Options: [{ OptionId: '1', Option: 'Early' }] },
+    ] }; } } as any;
+    await resolveCustomFieldNames(c, { Stage: 'Early' }, 'Pipeline', 'P2');
+    expect(seen).toEqual([{ RecordType: 'Pipeline', PipelineId: 'P2' }]);
+  });
+
   it('matches the field name case-insensitively and emits the canonical Name', async () => {
     const c = mockClient({ GetCustomFields: wrapped });
     const out = await resolveCustomFieldNames(c, { region: 'West' }, 'Contact');

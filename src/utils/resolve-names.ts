@@ -196,11 +196,9 @@ export async function resolveCustomFieldNames(
 ): Promise<Record<string, unknown>> {
   const params: Record<string, unknown> = {};
 
-  if (pipelineId) {
-    params.PipelineId = pipelineId;
-  } else if (recordType) {
-    params.RecordType = recordType;
-  }
+  // Both: v2 ignores a PipelineId sent without RecordType 'Pipeline' and returns every field.
+  if (recordType) params.RecordType = recordType;
+  if (pipelineId) params.PipelineId = pipelineId;
 
   const result = await client.call('GetCustomFields', params);
   const fields = asArray<CustomFieldInfo>(result, 'Results');

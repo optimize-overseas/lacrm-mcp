@@ -47,7 +47,7 @@ src/
     errors.ts       - Error classes + formatErrorForLLM()
     logger.ts       - stderr-only logger (stdout is MCP protocol)
     summarize.ts    - summarizeResults() for list-returning tools (page_count, not total - v1.3.1); pageHasMore() for has_more_results (v1.9.4)
-    resolve-names.ts - Name resolution: status/user/calendar names->IDs; custom-field names validated + written BY NAME (v1.4.1 - v2 ignores ID-keyed custom-field writes; defensive wrapped-vs-array parse); a dropdown value is checked against the option LABELS, `customFieldOptionLabel()` reading the `Option` of v2's `{OptionId, Option}` objects (v2.0.1 - the check compared values with the objects and refused every one), shared with the discovery tools' `valid_options`
+    resolve-names.ts - Name resolution: status/user/calendar names->IDs; custom-field names validated + written BY NAME (v1.4.1 - v2 ignores ID-keyed custom-field writes; defensive wrapped-vs-array parse); a dropdown value is checked against the option LABELS, `customFieldOptionLabel()` reading the `Option` of v2's `{OptionId, Option}` objects (v2.0.1 - the check compared values with the objects and refused every one), shared with the discovery tools' `valid_options`; a pipeline lookup sends `RecordType: 'Pipeline'` WITH the `PipelineId` (v2.0.2 - v2 ignores a lone PipelineId and returns every field, so a same-named field of another pipeline was checked)
     count-all.ts    - Auto-pagination for count_only mode (v1.3.0, pagination fix v1.3.1)
   types/
     common.ts       - Shared types (Uid, ApiResponse, ToolResult, etc.)

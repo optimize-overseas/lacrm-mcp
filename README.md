@@ -212,7 +212,7 @@ These parameters are **instance-agnostic** -- they work with any LACRM account r
 
 For `user_name_filter`, matching works against full name ("First Last"), first name only, or last name only.
 
-For `custom_field_names`, dropdown fields are additionally validated -- if the supplied value is not one of the allowed option labels (the text of the option, exactly as the CRM shows it), an error lists the valid choices. Before v2.0.1 every dropdown value was refused here, because LACRM v2 returns each option as an `{OptionId, Option}` object and the check compared the value with the objects; `get_custom_fields` and the schema tools listed those options as `[object Object]` for the same reason.
+For `custom_field_names`, dropdown fields are additionally validated -- if the supplied value is not one of the allowed option labels (the text of the option, exactly as the CRM shows it), an error lists the valid choices. Before v2.0.1 every dropdown value was refused here, because LACRM v2 returns each option as an `{OptionId, Option}` object and the check compared the value with the objects; `get_custom_fields` and the schema tools listed those options as `[object Object]` for the same reason. Before v2.0.2 a pipeline item's `custom_field_names` were checked against the first field of that name anywhere in the account, because LACRM v2 ignores a `PipelineId` sent without `RecordType: "Pipeline"`.
 
 ### Example
 
