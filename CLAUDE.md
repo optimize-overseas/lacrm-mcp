@@ -18,6 +18,8 @@ npm run inspector      # Launch MCP Inspector for manual testing
 
 Tests: vitest (`*.test.ts`, currently covering `tools/bulk/`). Older domains are validated via `npm run build` + MCP Inspector.
 
+CI: `.github/workflows/tests.yml` runs `npm ci`, `npm run build`, then `npm test` in a network namespace with only loopback up, on Node 22.23.4, for every push to `main` and every pull request into it. It holds no secret and publishes nothing; a test that needs a key or a live service fails there, so skip it with a reason instead. Keep its Node version equal to the production runtime's, and move both in the same change.
+
 ## Architecture
 
 ```
